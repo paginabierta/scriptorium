@@ -18,6 +18,7 @@ import { viewLibrary, viewReader, syncBooks } from './views/library.js';
 import { viewWriting } from './views/writing.js';
 import { viewPrivado, isUnlocked } from './views/privado.js';
 import { viewSettings } from './views/settings.js';
+import { viewEnlaces, seedLinkCats, syncLinkFiles, deviceName } from './views/enlaces.js';
 
 const ESPACIOS_INICIALES = [
   ['Pastoral', '#7A2E2A'], ['Teología', '#8A6A1F'], ['Psicología', '#2F5D7C'], ['Estudio UDI', '#4F6B3A'],
@@ -77,7 +78,20 @@ async function seed() {
     st.tplIVCV1 = true; if (!st.updated) st.updated = 1;
     if (!recs.includes(st)) recs.push(st);
   }
+  // v0.8: categorías iniciales de «Enlaces y archivos»
+  if (!st.linkCatsV1) {
+    recs.push(...await seedLinkCats());
+    st.linkCatsV1 = true; if (!st.updated) st.updated = 1;
+    if (!recs.includes(st)) recs.push(st);
+  }
   if (recs.length) { await db.putMany(recs); await loadAll(); }
+}
+
+function linksNuevos() {
+  let seen = 0;
+  try { seen = Number(localStorage.getItem('scr.linksSeen') || 0); } catch { /* nada */ }
+  const me = deviceName();
+  return live('links').filter(l => l.from !== me && l.created > seen).length;
 }
 
 /* ---------- Barra lateral ---------- */
@@ -99,6 +113,7 @@ function renderSidebar() {
     </form>
     <nav class="nav-group" aria-label="Principal">
       <a href="#/hoy" class="nav-item${act('#/hoy')}">${icon('hoy')}Hoy</a>
+      <a href="#/enlaces" class="nav-item${act('#/enlaces')}">${icon('enlace')}<span class="grow">Enlaces y archivos</span>${(() => { const n = linksNuevos(); return n && !location.hash.startsWith('#/enlaces') ? `<span class="badge" title="Nuevos de otro aparato">${n}</span>` : ''; })()}</a>
       <a href="#/planeador" class="nav-item${act('#/planeador')}">${icon('tablero')}Planeador</a>
       <a href="#/calendario" class="nav-item${act('#/calendario')}">${icon('calendario')}Calendario litúrgico</a>
       <a href="#/lectio" class="nav-item${act('#/lectio')}">${icon('vela')}Lectio Divina</a>
@@ -161,6 +176,7 @@ async function onSyncClick() {
 async function runSync() {
   const changed = await sync.syncNow();
   syncBooks();
+  syncLinkFiles();
   if (changed) {
     await loadAll();
     renderSidebar();
@@ -196,6 +212,7 @@ async function doRoute() {
     case 'escritura': viewWriting(arg); break;
     case 'privado': viewPrivado(arg); break;
     case 'ajustes': viewSettings({ runSync }); break;
+    case 'enlaces': viewEnlaces(arg, { runSync }); break;
     default: viewHoy();
   }
   renderSidebar();
@@ -209,6 +226,10 @@ function closeMenu() { document.body.classList.remove('menu-open'); $('#scrim').
 async function start() {
   await loadAll();
   await seed();
+  // Llegó algo desde «Compartir» (lo guardó el service worker): ir a Enlaces
+  if (new URLSearchParams(location.search).has('compartido')) {
+    history.replaceState(null, '', location.pathname + '#/enlaces/compartido');
+  }
   $('#menuBtn').addEventListener('click', openMenu);
   $('#scrim').addEventListener('click', closeMenu);
   $('#sidebar').addEventListener('click', e => { if (e.target.closest('a.nav-item, a.brand')) closeMenu(); });

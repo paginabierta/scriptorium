@@ -176,6 +176,8 @@ async function ensureSubfolder(name) {
 
 export async function uploadFile(name, blob, subfolder = 'Libros') {
   const folder = await ensureSubfolder(subfolder);
+  // La subida simple de Drive admite hasta 5 MB; para más se usa la subida reanudable
+  if (blob.size > 4.5 * 1024 * 1024) return uploadResumable(name, blob, folder);
   const boundary = 'scr' + Math.random().toString(36).slice(2);
   const meta = JSON.stringify({ name, parents: [folder] });
   const body = new Blob([
@@ -188,6 +190,23 @@ export async function uploadFile(name, blob, subfolder = 'Libros') {
     method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
   });
   return res.id;
+}
+
+async function uploadResumable(name, blob, folder) {
+  const token = validToken();
+  if (!token) { const e = new Error('Sesión de Google vencida'); e.code = 'AUTH'; throw e; }
+  const type = blob.type || 'application/octet-stream';
+  const init = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': type, 'X-Upload-Content-Length': String(blob.size) },
+    body: JSON.stringify({ name, parents: [folder] })
+  });
+  if (init.status === 401) { localStorage.removeItem(LS.token); const e = new Error('Sesión de Google vencida'); e.code = 'AUTH'; throw e; }
+  const loc = init.ok && init.headers.get('Location');
+  if (!loc) throw new Error(`Drive respondió ${init.status} al empezar la subida`);
+  const res = await fetch(loc, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': type }, body: blob });
+  if (!res.ok) throw new Error(`Drive respondió ${res.status} al subir el archivo`);
+  return (await res.json()).id;
 }
 
 export async function downloadFile(fileId) {

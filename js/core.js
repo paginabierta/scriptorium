@@ -5,11 +5,11 @@ import * as sync from './sync.js';
 export const S = {
   spaces: new Map(), notes: new Map(), templates: new Map(), books: new Map(),
   projects: new Map(), chapters: new Map(), cards: new Map(), secrets: new Map(), plans: new Map(),
-  lectios: new Map(), goals: new Map(), cateqs: new Map(),
+  lectios: new Map(), goals: new Map(), cateqs: new Map(), links: new Map(), lcats: new Map(),
   settings: null,
 };
 
-const BUCKET = { space: 'spaces', note: 'notes', template: 'templates', book: 'books', project: 'projects', chapter: 'chapters', card: 'cards', secret: 'secrets', plan: 'plans', lectio: 'lectios', goal: 'goals', cateq: 'cateqs' };
+const BUCKET = { space: 'spaces', note: 'notes', template: 'templates', book: 'books', project: 'projects', chapter: 'chapters', card: 'cards', secret: 'secrets', plan: 'plans', lectio: 'lectios', goal: 'goals', cateq: 'cateqs', link: 'links', lcat: 'lcats' };
 
 export const PALETA = ['#7A2E2A', '#8A6A1F', '#2F5D7C', '#4F6B3A', '#9A4E2B', '#5B4A7A', '#6B6257', '#2F6B6B', '#8A3B5C', '#3E4C8A'];
 
@@ -86,6 +86,11 @@ const ICON = {
   vela: '<path d="M9 10h6v11H9z"/><path d="M12 10V7"/><path d="M12 2.5c1.4 1.5 2 2.6 2 3.4a2 2 0 0 1-4 0c0-.8.6-1.9 2-3.4z"/>',
   meta: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   gente: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.5 1-4.5 4-5"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  puntos: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  subir: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  compartir: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
   imprimir: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
 };
 export const icon = (name, size = 16) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;

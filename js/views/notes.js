@@ -648,8 +648,10 @@ export function viewSearch(q) {
       return { n, score, snip };
     }).filter(Boolean).sort((a, b) => b.score - a.score || b.n.updated - a.n.updated);
     const books = live('books').filter(b => `${b.title} ${b.author}`.toLowerCase().includes(ql));
+    const lks = live('links').filter(l => terms.every(t => `${l.title} ${l.url} ${l.note || ''} ${l.when || ''} ${l.fileName || ''}`.toLowerCase().includes(t)));
     html = (res.length ? `<div class="rows">${res.map(r => noteRow(r.n, { snippet: r.snip })).join('')}</div>` : `<p class="empty">No encontré notas con «${esc(q)}».</p>`)
-      + (books.length ? `<h3 class="mini">En tu biblioteca</h3><div class="rows">${books.map(b => `<a class="row" href="#/leer/${b.id}"><span class="row-main"><span class="row-title">${esc(b.title)}</span><span class="row-snip">${esc(b.author || '')}</span></span></a>`).join('')}</div>` : '');
+      + (books.length ? `<h3 class="mini">En tu biblioteca</h3><div class="rows">${books.map(b => `<a class="row" href="#/leer/${b.id}"><span class="row-main"><span class="row-title">${esc(b.title)}</span><span class="row-snip">${esc(b.author || '')}</span></span></a>`).join('')}</div>` : '')
+      + (lks.length ? `<h3 class="mini">En tus enlaces y archivos</h3><div class="rows">${lks.map(l => `<a class="row" href="${/^https?:\/\//i.test(l.url || '') ? esc(l.url) + '" target="_blank" rel="noopener' : '#/enlaces'}"><span class="row-main"><span class="row-title">${esc(l.title)}</span><span class="row-snip">${esc(l.fileName || l.url || l.note || '')}</span></span></a>`).join('')}</div>` : '');
   }
   view().innerHTML = `
     <div class="page narrow">

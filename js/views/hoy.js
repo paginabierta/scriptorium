@@ -12,6 +12,7 @@ import { todayPlans, MARKERS, STICKERS } from './planner.js';
 import { lecturasPara, lecturasHtml, vaticanUrl } from '../lecturas.js';
 import { lectioFor } from './lectio.js';
 import { metasCard } from './metas.js';
+import { enlacesCard, bindEnlacesCard } from './enlaces.js';
 import { permissionHtml, bindPermission, eventRows, bindEventRows, eventDialog } from './agenda.js';
 
 const fmt = (n) => Number(n || 0).toLocaleString('es-CO');
@@ -81,6 +82,7 @@ export function viewHoy() {
           ${tp.length ? `<ul class="plain hoy-plans">${tp.map(p => { const m = MARKERS.find(x => x[0] === p.color) || MARKERS[2]; const st = STICKERS[p.sticker]; return `<li class="${p.done ? 'done' : ''}" style="--c:${m[3]}">${st ? `<i>${st[1]}</i>` : '<span class="dotc"></span>'}<span>${esc(p.text)}</span>${p.time ? `<small>${esc(p.time)}</small>` : ''}</li>`; }).join('')}</ul>`
             : '<p class="empty">Nada escrito para hoy. Abre el planeador y escribe con tus marcadores.</p>'}
         </section>`; })()}
+        ${enlacesCard()}
         ${metasCard()}
         <section class="card">
           <h2 class="card-title">Pendientes</h2>
@@ -128,6 +130,7 @@ export function viewHoy() {
       </div>
     </div>`;
   $('#newNote').addEventListener('click', () => createNote({ ask: true }));
+  bindEnlacesCard();
   $('#prepHom')?.addEventListener('click', () => prepararHomilia(nxIso));
   loadAgenda();
 }
