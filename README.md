@@ -16,6 +16,7 @@ Tu cuaderno de pastoral, teología, psicología, estudio, lectura y escritura. F
 - **Escritura:** proyectos por capítulos, metas diarias, racha de días, fichas, versiones y modo concentración. Exporta a Word, PDF, EPUB o Markdown.
 - **Privado:** notas cifradas con tu contraseña (AES-256) antes de salir del aparato.
 - **Exportar cualquier nota:** a Word, PDF o Markdown.
+- **Enlaces y archivos (v0.8):** una bandeja que ves igual en el celular, la tablet y el computador. Pega un link o sube archivos (varios a la vez) y aparecen en los otros aparatos. Categorías editables, fijados arriba (con «cuándo», p. ej. «jueves 6:30 a. m.»), búsqueda y aviso de lo nuevo que llega de otro aparato. Desde el celular: **Compartir → Scriptorium** en WhatsApp, Chrome o la galería. Los archivos van a la carpeta «Archivos» de tu Drive.
 
 ## Actualizar en GitHub Pages
 
